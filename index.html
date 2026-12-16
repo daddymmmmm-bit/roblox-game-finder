@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FFF9F5">
+<title>Roblox Game Finder</title>
+<style>
+:root {
+  --cream:#FFF9F5;
+  --lavender:#E9E1FA;
+  --blue:#DCE8FA;
+  --pink:#F8E3EC;
+  --purple:#76658F;
+  --text:#514A60;
+  --muted:#93899E;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  padding:25px 16px;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:var(--cream);
+  background-image:
+    radial-gradient(circle at 5% 5%,#E9E1FA 0,transparent 28%),
+    radial-gradient(circle at 95% 90%,#F8E3EC 0,transparent 30%);
+}
+.app { width:100%; max-width:680px; margin:auto; }
+header { text-align:center; margin-bottom:22px; }
+.logo {
+  width:75px;height:75px;margin:auto auto 13px;
+  border-radius:25px;background:var(--lavender);
+  display:flex;align-items:center;justify-content:center;
+  font-size:38px;
+}
+h1 { font-size:29px;margin:8px 0;color:#665579; }
+.subtitle { color:var(--muted);line-height:1.6;font-size:14px; }
+.nav { display:flex;gap:8px;margin-bottom:18px; }
+.nav button {
+  flex:1;padding:13px 8px;border:1px solid #E8DFF1;
+  border-radius:14px;background:#FFFFFFD9;
+  color:var(--purple);font-weight:bold;cursor:pointer;
+}
+.nav button.active { background:var(--lavender);border-color:#BCA9E8; }
+.panel {
+  background:#FFFFFFE8;border:1px solid #E8DFF1;
+  border-radius:25px;padding:26px;
+  box-shadow:0 12px 35px #8C7AA51A;
+}
+.hidden { display:none!important; }
+.decoration { text-align:center;font-size:20px;margin-bottom:17px; }
+.progress { height:8px;background:#F0EAF5;border-radius:20px;margin-bottom:24px;overflow:hidden; }
+.bar { height:100%;background:linear-gradient(90deg,#BCA9E8,#E9B9D0);transition:.3s; }
+.step { color:#A092B2;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:11px; }
+h2 { font-size:22px;margin:0 0 18px;color:#625374;line-height:1.35; }
+.options { display:grid;gap:11px; }
+.option {
+  padding:16px;border:1.5px solid #E8E0F0;border-radius:15px;
+  background:#FAF8FD;color:#5F5670;text-align:left;
+  font-size:15px;cursor:pointer;
+}
+.option:nth-child(3n+2) { background:#F3F7FD; }
+.option:nth-child(3n) { background:#FDF5F8; }
+.option.selected { background:#E9E1FA;border-color:#B39CD9;font-weight:bold; }
+.actions { display:flex;gap:10px;margin-top:24px; }
+.primary,.secondary {
+  border:0;border-radius:14px;padding:15px 20px;
+  font-size:15px;font-weight:bold;cursor:pointer;
+}
+.primary { background:#E9DDF8;color:#625078;flex:1; }
+.primary:disabled { opacity:.45;cursor:not-allowed; }
+.secondary { background:#F4EAF0;color:#886C7D; }
+.game {
+  padding:19px;margin-top:13px;border-radius:18px;
+  background:#F8F5FD;border:1px solid #E9E1FA;
+}
+.game h3 { margin:0 0 8px;font-size:18px;color:#655779; }
+.game p { color:#81778D;line-height:1.6;font-size:14px; }
+.game-top { display:flex;justify-content:space-between;gap:10px; }
+.tag {
+  display:inline-block;padding:6px 10px;background:#E9E1FA;
+  border-radius:20px;color:#76658F;font-size:11px;
+}
+.game a {
+  display:inline-block;margin-top:5px;color:#8970B1;
+  font-weight:bold;text-decoration:none;font-size:14px;
+}
+.heart {
+  border:1px solid #E6DCEC;background:white;
+  border-radius:12px;padding:7px 12px;
+  color:#D46C96;font-size:20px;cursor:pointer;
+  height:39px;
+}
+.heart.saved { background:#FCEAF1; }
+.empty { text-align:center;padding:30px 12px;color:var(--muted);line-height:1.7; }
+.empty span { display:block;font-size:38px;margin-bottom:10px; }
+.footer { text-align:center;color:#A69BAD;font-size:12px;margin-top:20px; }
+@media(max-width:450px) {
+  .panel { padding:21px; }
+  h1 { font-size:26px; }
+  h2 { font-size:20px; }
+  .nav button { font-size:12px;padding:11px 5px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">🎮</div>
+  <h1>Roblox Game Finder</h1>
+  <div class="subtitle">Let's find a Roblox game you'll love! ✨</div>
+</header>
+
+<nav class="nav">
+  <button id="navQuiz" class="active" onclick="openPage('quiz')">📝 Quiz</button>
+  <button id="navFavorites" onclick="openPage('favorites')">💗 Favorites <span id="count">0</span></button>
+  <button id="navSurprise" onclick="openPage('surprise')">🎁 Surprise Me</button>
+</nav>
+
+<section class="panel" id="quiz">
+  <div class="decoration">🌷 ✨ 🧸</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="step" id="step"></div>
+  <h2 id="question"></h2>
+  <div class="options" id="options"></div>
+  <div class="actions">
+    <button class="secondary" id="back" onclick="previous()">Back</button>
+    <button class="primary" id="next" onclick="next()" disabled>Next →</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="results">
+  <div class="decoration">🎀 🌸 ✨</div>
+  <h2>Your perfect Roblox matches!</h2>
+  <p class="subtitle">We found three games based on your answers.</p>
+  <div id="games"></div>
+  <div class="actions">
+    <button class="primary" onclick="restart()">Try again ↻</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="favorites">
+  <div class="decoration">💗 🌷 💗</div>
+  <h2>Your favorite games</h2>
+  <p class="subtitle">Your personal collection of saved games.</p>
+  <div id="favoriteGames"></div>
+</section>
+
+<section class="panel hidden" id="surprise">
+  <div class="decoration">🎁 ✨ 🎮</div>
+  <h2>Surprise me!</h2>
+  <p class="subtitle">Let us choose a random Roblox game for you.</p>
+  <div id="surpriseGame"></div>
+  <div class="actions">
+    <button class="primary" onclick="pickRandom()">Pick another game ✨</button>
+  </div>
+</section>
+
+<div class="footer">Made with love for Roblox players ♡</div>
+</div>
+
+<script>
+const questions = [
+ {q:"What do you enjoy most?",a:["Exploring and adventures","Making friends and roleplay","Competing and winning","Creating and building","Solving mysteries and surviving"]},
+ {q:"What kind of atmosphere do you prefer?",a:["Relaxing and cozy","Funny and chaotic","Dark and mysterious","Colourful and cheerful","Fast and exciting"]},
+ {q:"How do you usually like to play?",a:["On my own","With friends","With lots of other players","Any way is fine"]},
+ {q:"Which activity sounds the most fun?",a:["Collecting pets and items","Building my own world","Completing challenges","Playing mini-games","Discovering new places"]},
+ {q:"What difficulty do you prefer?",a:["Easy and relaxing","A little challenging","Very challenging","It depends on the game"]},
+ {q:"Choose your favourite game theme.",a:["Fantasy and magic","Real life and social life","Horror and suspense","Sports and action","Simulation and creativity"]},
+ {q:"What matters most in a game?",a:["Freedom and exploration","Progress and rewards","Story and atmosphere","Competition","Creativity and self-expression"]}
+];
+
+const catalog = [
+ ["Brookhaven RP","Roleplay","Live your own virtual life, explore a town and meet other players.",["roleplay","relax","friends","social","exploration"]],
+ ["Adopt Me!","Pets & Roleplay","Collect adorable pets, decorate your home and explore.",["pets","collect","roleplay","friends","relax"]],
+ ["Blox Fruits","Adventure","Explore islands, discover abilities and take on adventures.",["adventure","challenge","fantasy","action","progress"]],
+ ["Tower of Hell","Obby","Test your skills in a challenging obstacle course.",["challenge","competition","action"]],
+ ["DOORS","Horror","Explore mysterious rooms and face spooky surprises.",["horror","mystery","suspense","challenge"]],
+ ["Murder Mystery 2","Mystery","A social mystery game full of secrets and surprises.",["mystery","friends","competition","social"]],
+ ["Arsenal","Action","Fast-paced action and competitive matches.",["action","competition","challenge"]],
+ ["Royale High","Fantasy & Roleplay","Explore a magical school, create outfits and roleplay.",["fantasy","magic","roleplay","creative","social"]],
+ ["Piggy","Survival","Solve puzzles and try to escape mysterious situations.",["horror","mystery","survival","challenge"]],
+ ["Pet Simulator 99","Simulator","Collect pets, unlock areas and build your collection.",["pets","collect","progress","relax"]],
+ ["Natural Disaster Survival","Survival","Try to survive different natural disasters.",["survival","challenge","friends"]],
+ ["Work at a Pizza Place","Simulator","Work together, earn money and run a pizza restaurant.",["simulation","friends","social","relax"]],
+ ["Welcome to Bloxburg","Life Simulation","Build a house and create your own everyday life.",["building","creative","roleplay","relax"]],
+ ["Evade","Survival","Run, hide and work together in fast-paced rounds.",["survival","action","friends","challenge"]],
+ ["Bee Swarm Simulator","Simulator","Build a bee collection and explore a colourful world.",["collect","progress","relax","exploration"]],
+ ["Fisch","Adventure","Explore waters, discover fish and collect rare finds.",["exploration","collect","relax","adventure"]],
+ ["Theme Park Tycoon 2","Building","Design and manage your very own theme park.",["building","creative","simulation"]],
+ ["Restaurant Tycoon 2","Simulator","Create a restaurant and manage your own business.",["simulation","building","creative","progress"]],
+ ["Build A Boat For Treasure","Building","Create unusual boats and take on adventures.",["building","creative","adventure","friends"]],
+ ["Epic Minigames","Mini-games","Play a huge variety of quick and fun mini-games.",["minigames","friends","competition","fun"]],
+ ["Speed Run 4","Obby","Race through colourful levels and test your speed.",["challenge","competition","action"]],
+ ["Super Bomb Survival","Survival","Dodge unexpected hazards and survive each round.",["survival","friends","challenge","fun"]],
+ ["The Mimic","Horror","Explore atmospheric horror experiences and mysteries.",["horror","mystery","suspense"]],
+ ["Rainbow Friends","Adventure","Explore a colourful but mysterious world.",["adventure","mystery","friends"]],
+ ["Blade Ball","Action","React quickly and compete in exciting rounds.",["action","competition","challenge"]],
+ ["Strongman Simulator","Simulator","Train, unlock new areas and make progress.",["simulation","progress","competition"]],
+ ["Dress To Impress","Fashion","Create outfits and express your personal style.",["creative","social","competition"]],
+ ["Livetopia","Roleplay","Explore a lively world and create your own stories.",["roleplay","friends","exploration","social"]],
+ ["Hide and Seek Extreme","Mini-games","Play classic hide and seek in different maps.",["minigames","friends","fun"]],
+ ["Tower Defense Simulator","Strategy","Build a team and defend against waves of enemies.",["strategy","challenge","progress","friends"]]
+];
+
+const mappings = [
+ {"Exploring and adventures":["adventure","exploration"],"Making friends and roleplay":["roleplay","friends","social"],"Competing and winning":["competition","action"],"Creating and building":["creative","building"],"Solving mysteries and surviving":["mystery","survival","horror"]},
+ {"Relaxing and cozy":["relax"],"Funny and chaotic":["fun","minigames"],"Dark and mysterious":["horror","mystery","suspense"],"Colourful and cheerful":["creative","fun"],"Fast and exciting":["action","challenge"]},
+ {"On my own":["exploration","simulation"],"With friends":["friends","social"],"With lots of other players":["social","competition"]},
+ {"Collecting pets and items":["pets","collect"],"Building my own world":["building","creative"],"Completing challenges":["challenge","progress"],"Playing mini-games":["minigames","fun"],"Discovering new places":["exploration","adventure"]},
+ {"Easy and relaxing":["relax"],"A little challenging":["challenge"],"Very challenging":["challenge","competition"]},
+ {"Fantasy and magic":["fantasy","magic"],"Real life and social life":["roleplay","social"],"Horror and suspense":["horror","suspense","mystery"],"Sports and action":["action","competition"],"Simulation and creativity":["simulation","creative","building"]},
+ {"Freedom and exploration":["exploration"],"Progress and rewards":["progress","collect"],"Story and atmosphere":["mystery","adventure","horror"],"Competition":["competition"],"Creativity and self-expression":["creative","building"]}
+];
+
+let current = 0;
+let answers = [];
+let favorites = loadFavorites();
+let currentSurprise = null;
+let lastSurpriseIndex = -1;
+let completedQuiz = false;
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("robloxFavorites") || "[]");
+    return Array.isArray(saved) ? saved.filter(name => catalog.some(g => g[0] === name)) : [];
+  } catch(e) { return []; }
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem("robloxFavorites", JSON.stringify(favorites));
+  } catch(e) {}
+  document.getElementById("count").textContent = favorites.length;
+}
+
+function isFavorite(game) {
+  return favorites.includes(game[0]);
+}
+
+function toggleFavorite(game) {
+  if (isFavorite(game)) {
+    favorites = favorites.filter(name => name !== game[0]);
+  } else {
+    favorites.push(game[0]);
+  }
+  saveFavorites();
+  renderFavorites();
+  renderResults();
+  renderSurprise();
+}
+
+function createCard(game, rank = "") {
+  const card = document.createElement("div");
+  card.className = "game";
+
+  const top = document.createElement("div");
+  top.className = "game-top";
+
+  const title = document.createElement("h3");
+  title.textContent = rank + game[0];
+
+  const heart = document.createElement("button");
+  heart.className = "heart" + (isFavorite(game) ? " saved" : "");
+  heart.textContent = isFavorite(game) ? "♥" : "♡";
+  heart.title = isFavorite(game) ? "Remove from favorites" : "Add to favorites";
+  heart.onclick = () => toggleFavorite(game);
+
+  top.append(title, heart);
+
+  const tag = document.createElement("div");
+  tag.className = "tag";
+  tag.textContent = game[1];
+
+  const desc = document.createElement("p");
+  desc.textContent = game[2];
+
+  const link = document.createElement("a");
+  link.href = "https://www.roblox.com/discover/?Keyword=" + encodeURIComponent(game[0]);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Find on Roblox →";
+
+  card.append(top, tag, desc, link);
+  return card;
+}
+
+function openPage(page) {
+  ["quiz","results","favorites","surprise"].forEach(id =>
+    document.getElementById(id).classList.add("hidden")
+  );
+  ["navQuiz","navFavorites","navSurprise"].forEach(id =>
+    document.getElementById(id).classList.remove("active")
+  );
+
+  if (page === "quiz") {
+    document.getElementById(completedQuiz ? "results" : "quiz").classList.remove("hidden");
+    document.getElementById("navQuiz").classList.add("active");
+  } else if (page === "favorites") {
+    document.getElementById("favorites").classList.remove("hidden");
+    document.getElementById("navFavorites").classList.add("active");
+    renderFavorites();
+  } else {
+    document.getElementById("surprise").classList.remove("hidden");
+    document.getElementById("navSurprise").classList.add("active");
+    if (!currentSurprise) pickRandom();
+  }
+}
+
+function render() {
+  const q = questions[current];
+  document.getElementById("step").textContent = `QUESTION ${current+1} OF ${questions.length}`;
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("bar").style.width = ((current+1)/questions.length*100) + "%";
+  document.getElementById("back").style.visibility = current === 0 ? "hidden" : "visible";
+  document.getElementById("next").textContent = current === 6 ? "Find my games ✨" : "Next →";
+  document.getElementById("next").disabled = answers[current] === undefined;
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+  q.a.forEach((answer,i) => {
+    const button = document.createElement("button");
+    button.className = "option" + (answers[current] === i ? " selected" : "");
+    button.textContent = answer;
+    button.onclick = () => { answers[current] = i; render(); };
+    options.appendChild(button);
+  });
+}
+
+function previous() {
+  if (current > 0) { current--; render(); }
+}
+
+function next() {
+  if (answers[current] === undefined) return;
+  if (current < questions.length - 1) {
+    current++;
+    render();
+  } else {
+    completedQuiz = true;
+    openPage("quiz");
+    renderResults();
+  }
+}
+
+function scoreGame(game) {
+  let score = 0;
+  answers.forEach((answer,i) => {
+    const selected = questions[i].a[answer];
+    const tags = mappings[i][selected] || [];
+    tags.forEach(tag => {
+      if (game[3].includes(tag)) score += 2;
+    });
+  });
+  return score;
+}
+
+function rankedGames() {
+  return catalog.map(game => ({game,score:scoreGame(game)}))
+    .sort((a,b) => b.score - a.score);
+}
+
+function renderResults() {
+  if (!completedQuiz) return;
+  const container = document.getElementById("games");
+  container.innerHTML = "";
+  rankedGames().slice(0,3).forEach(({game},i) => {
+    container.appendChild(createCard(game,["🥇 ","🥈 ","🥉 "][i]));
+  });
+}
+
+function renderFavorites() {
+  const container = document.getElementById("favoriteGames");
+  container.innerHTML = "";
+  const savedGames = catalog.filter(game => isFavorite(game));
+
+  if (savedGames.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = "<span>♡</span><strong>No favorites yet</strong><br>Tap the heart on any game to save it here!";
+    container.appendChild(empty);
+    return;
+  }
+
+  savedGames.forEach(game => container.appendChild(createCard(game)));
+}
+
+function pickRandom() {
+  let index = Math.floor(Math.random() * catalog.length);
+  if (catalog.length > 1 && index === lastSurpriseIndex) {
+    index = (index + 1) % catalog.length;
+  }
+  lastSurpriseIndex = index;
+  currentSurprise = catalog[index];
+  renderSurprise();
+}
+
+function renderSurprise() {
+  const container = document.getElementById("surpriseGame");
+  if (!container) return;
+  container.innerHTML = "";
+  if (currentSurprise) container.appendChild(createCard(currentSurprise));
+}
+
+function restart() {
+  current = 0;
+  answers = [];
+  completedQuiz = false;
+  render();
+  openPage("quiz");
+}
+
+saveFavorites();
+render();
+</script>
+</body>
+</html>
